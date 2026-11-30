@@ -70,13 +70,13 @@ class AdminControllersTest {
         Jwt admin = Jwt.withTokenValue("admin-token")
                 .header("alg", "RS256")
                 .claim("sub", "admin-prueba")
-                .claim("roles", List.of("Admin"))
+                .claim("cognito:groups", List.of("Admin"))
                 .build();
 
         Jwt usuario = Jwt.withTokenValue("user-token")
                 .header("alg", "RS256")
                 .claim("sub", "usuario-prueba")
-                .claim("roles", List.of("User"))
+                .claim("cognito:groups", List.of("User"))
                 .build();
 
         when(jwtDecoder.decode("admin-token"))

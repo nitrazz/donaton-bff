@@ -22,8 +22,8 @@ public class SecurityConfig {
     private String allowedOrigin;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, @Value("${app.jwt.roles-claim:roles}") String rolesClaim) throws Exception {
-        // Integra nuestro conversor de roles para entender las solicitudes de Azure
+    public SecurityFilterChain filterChain(HttpSecurity http, @Value("${app.jwt.roles-claim:cognito:groups}") String rolesClaim) throws Exception {
+        // Integra nuestro conversor de roles para entender las solicitudes de Cognito
         JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
         jwtConverter.setJwtGrantedAuthoritiesConverter(new JwtRoleConverter(rolesClaim));
 
@@ -51,7 +51,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(List.of(allowedOrigin));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        config.setAllowCredentials(true);
+        config.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

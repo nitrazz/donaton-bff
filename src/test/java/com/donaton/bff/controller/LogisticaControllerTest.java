@@ -44,7 +44,7 @@ public class LogisticaControllerTest {
         Jwt jwt = Jwt.withTokenValue("test-token")
                 .header("alg", "RS256")
                 .claim("sub", "usuario-prueba")
-                .claim("roles", List.of("Admin"))
+                .claim("cognito:groups", List.of("Admin"))
                 .build();
 
         when(jwtDecoder.decode("test-token")).thenReturn(jwt);

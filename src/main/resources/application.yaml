@@ -6,19 +6,21 @@ spring:
     name: donaton-bff
 
 
-  # ── Seguridad OAuth2 (Azure Entra ID) ───────────────────────────────────────
+  # Seguridad OAuth2 (Amazon Cognito)
   security:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID:AQUI_VA_TU_TENANT_ID}/v2.0
-          jwk-set-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID:AQUI_VA_TU_TENANT_ID}/discovery/v2.0/keys
-          audiences: ${AZURE_BACKEND_CLIENT_ID:api://AQUI_VA_TU_BACKEND_CLIENT_ID}
+          issuer-uri: ${COGNITO_ISSUER_URI:https://cognito-idp.us-east-1.amazonaws.com/us-east-1_cu2F3pmij}
+          jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/.well-known/jwks.json
 
 # ── Configuración de la Aplicación ────────────────────────────────────────────
 app:
+  jwt:
+    roles-claim: 'cognito:groups'
+    client-id: ${COGNITO_CLIENT_ID:6b2vi998j4bvbdoobt3cdu0a11}
   cors:
-    allowed-origins: "http://localhost:5173"
+    allowed-origins: "${FRONTEND_ORIGIN:http://localhost:5173}"
 
 # ── URLs de Microservicios ────────────────────────────────────────────────────
 donaton:
@@ -50,9 +52,9 @@ resilience4j:
 # ── Logging ───────────────────────────────────────────────────────────────────
 logging:
   level:
-    com.donaton: DEBUG
-    org.springframework.web.client: DEBUG
-    org.springframework.security: DEBUG
+    com.donaton: INFO
+    org.springframework.web.client: INFO
+    org.springframework.security: INFO
 
 donaton-admin:
   rabbitmq:
