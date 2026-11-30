@@ -1,5 +1,6 @@
 package com.donaton.bff.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -8,23 +9,26 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class WebClientConfig {
 
     @Bean
-    public WebClient donacionesClient() {
+    public WebClient donacionesClient(
+            @Value("${donaton.ms.donaciones.url}") String url) {
         return WebClient.builder()
-                .baseUrl("http://localhost:8081") // Puerto de Donaciones
+                .baseUrl(url)
                 .build();
     }
 
     @Bean
-    public WebClient logisticaClient() {
+    public WebClient logisticaClient(
+            @Value("${donaton.ms.logistica.url}") String url) {
         return WebClient.builder()
-                .baseUrl("http://localhost:8082") // Puerto de Logística
+                .baseUrl(url)
                 .build();
     }
 
     @Bean
-    public WebClient necesidadesClient() {
+    public WebClient necesidadesClient(
+            @Value("${donaton.ms.necesidades.url}") String url) {
         return WebClient.builder()
-                .baseUrl("http://localhost:8083") // Puerto de Necesidades
+                .baseUrl(url)
                 .build();
     }
 }

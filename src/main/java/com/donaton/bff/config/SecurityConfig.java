@@ -22,10 +22,10 @@ public class SecurityConfig {
     private String allowedOrigin;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, @Value("${app.jwt.roles-claim:roles}") String rolesClaim) throws Exception {
         // Integra nuestro conversor de roles para entender las solicitudes de Azure
         JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
-        jwtConverter.setJwtGrantedAuthoritiesConverter(new JwtRoleConverter());
+        jwtConverter.setJwtGrantedAuthoritiesConverter(new JwtRoleConverter(rolesClaim));
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Rutas que requieran verificación con Rol de Admin
+                        .requestMatchers("/api/bff/admin", "/api/bff/admin/**").hasRole("Admin")
                         .requestMatchers("/api/bff/necesidades/**").hasRole("Admin")
                         // Permite el resto de peticiones que contengan un token válido
                         .anyRequest().authenticated()

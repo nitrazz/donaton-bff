@@ -5,15 +5,6 @@ spring:
   application:
     name: donaton-bff
 
-  # ── RabbitMQ Cluster en AWS ──────────────────────────────────────────────────
-  rabbitmq:
-    host: 100.48.180.247
-    port: 5672
-    username: guest
-    password: guest
-    listener:
-      simple:
-        acknowledge-mode: manual
 
   # ── Seguridad OAuth2 (Azure Entra ID) ───────────────────────────────────────
   security:
@@ -28,32 +19,16 @@ spring:
 app:
   cors:
     allowed-origins: "http://localhost:5173"
-  rabbitmq:
-    exchanges:
-      donaciones: donaciones.direct
-      notificaciones: notificaciones.topic
-      dlx: dlx.direct
-    queues:
-      donaciones: cola.donaciones
-      notificaciones: cola.notificaciones
-      documentos: cola.documentos
-      dlq-donaciones: dlq.donaciones
-      dlq-notificaciones: dlq.notificaciones
-      dlq-documentos: dlq.documentos
-    routing-keys:
-      donacion-creada: donacion.creada
-      documento-generar: documento.generar
-      notificacion-topic: notif.#
 
 # ── URLs de Microservicios ────────────────────────────────────────────────────
 donaton:
   ms:
     logistica:
-      url: http://localhost:8082
+      url: ${LOGISTICA_URL:http://localhost:8082}
     necesidades:
-      url: http://localhost:8083
+      url: ${NECESIDADES_URL:http://localhost:8083}
     donaciones:
-      url: http://localhost:8081
+      url: ${DONACIONES_URL:http://localhost:8081}
 
 # ── Resilience4j ──────────────────────────────────────────────────────────────
 resilience4j:
@@ -78,3 +53,11 @@ logging:
     com.donaton: DEBUG
     org.springframework.web.client: DEBUG
     org.springframework.security: DEBUG
+
+donaton-admin:
+  rabbitmq:
+    url: ${RABBIT_ADMIN_URL:http://localhost:8084}
+    api-key: ${RABBIT_ADMIN_API_KEY:}
+  kafka:
+    url: ${KAFKA_ADMIN_URL:http://localhost:8085}
+    api-key: ${KAFKA_ADMIN_API_KEY:}

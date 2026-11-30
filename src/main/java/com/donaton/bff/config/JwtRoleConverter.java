@@ -10,20 +10,40 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class JwtRoleConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
+public class JwtRoleConverter
+        implements Converter<Jwt, Collection<GrantedAuthority>> {
+
+    private final String rolesClaim;
+
+    public JwtRoleConverter() {
+        this("roles");
+    }
+
+    public JwtRoleConverter(String rolesClaim) {
+
+        if (!List.of("roles", "cognito:groups").contains(rolesClaim)) {
+            throw new IllegalArgumentException(
+                    "Atributo de roles no soportado");
+        }
+
+        this.rolesClaim = rolesClaim;
+    }
 
     @Override
     public Collection<GrantedAuthority> convert(Jwt jwt) {
-        // Extrae el arreglo 'roles' que Microsoft Entra ID incluye en el token JWT
-        List<String> roles = jwt.getClaimAsStringList("roles");
+
+        List<String> roles =
+                jwt.getClaimAsStringList(rolesClaim);
 
         if (roles == null || roles.isEmpty()) {
             return Collections.emptyList();
         }
 
-        // Mapea cada rol al formato Spring Security (ejemplo: "Admin" -> "ROLE_Admin")
         return roles.stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                .filter(role -> role != null && !role.isBlank())
+                .distinct()
+                .map(role -> new SimpleGrantedAuthority(
+                        "ROLE_" + role))
                 .collect(Collectors.toList());
     }
 }
