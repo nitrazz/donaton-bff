@@ -34,7 +34,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Rutas que requieran verificación con Rol de Admin
                         .requestMatchers("/api/bff/admin", "/api/bff/admin/**").hasRole("Admin")
-                        .requestMatchers("/api/bff/necesidades/**").hasRole("Admin")
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/bff/necesidades").authenticated()
+                        .requestMatchers("/api/bff/necesidades", "/api/bff/necesidades/**").hasRole("Admin")
+                        .requestMatchers(org.springframework.http.HttpMethod.PATCH, "/api/bff/donaciones/*/completar").hasRole("Admin")
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/bff/logistica/envios").hasRole("Admin")
+                        .requestMatchers(org.springframework.http.HttpMethod.PATCH, "/api/bff/logistica/envios/*/estado").hasRole("Admin")
                         // Permite el resto de peticiones que contengan un token válido
                         .anyRequest().authenticated()
                 )
